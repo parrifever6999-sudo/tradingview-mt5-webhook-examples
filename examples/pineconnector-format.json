@@ -1,0 +1,9 @@
+{
+  "pineconnector": {
+    "action": "buy",
+    "symbol": "EURUSD",
+    "volume": 0.1,
+    "takeprofit": 100,
+    "stoploss": 50
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "action": "buy",
+  "symbol": "EURUSD",
+  "lot": 0.1,
+  "sl": 50,
+  "tp": 100
+}
