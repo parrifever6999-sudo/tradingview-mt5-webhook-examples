@@ -1,0 +1,8 @@
+{
+  "action": "buy_limit",
+  "symbol": "EURUSD",
+  "price": 1.0850,
+  "lot": 0.1,
+  "sl": 50,
+  "tp": 100
+}

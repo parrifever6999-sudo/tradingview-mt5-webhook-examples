@@ -1,57 +1,50 @@
-# TradingView Webhook to MT5 — Step by Step
+# TradingView webhook to MT5, step by step
 
-This guide takes a TradingView alert to a live MetaTrader 5 order in about five minutes, using the SignalForge bridge and the payloads in [`examples/`](./examples).
+From a TradingView alert to a MetaTrader 5 order, using the messages in [`examples/`](./examples).
 
-## Prerequisites
+## Before you start
 
-- A MetaTrader 5 terminal (demo is fine to test).
-- A SignalForge account and your personal webhook token.
+- A MetaTrader 5 terminal. Use a demo account.
+- A TradingView plan with webhook alerts.
+- A SignalForge account and your private webhook URL.
 
-## 1. Get your webhook URL
-
-Your webhook URL has the form:
+## 1. Copy your webhook URL
 
 ```
 https://api.signalforge-ai.com/wh/YOUR_TOKEN
 ```
 
-The token is personal. Keep it private — anyone with the URL can send orders to your MT5.
+Keep it private. Anyone who has it can send orders to your account. If it leaks, reset it in your dashboard.
 
-## 2. Install the EA on MetaTrader 5
+## 2. Install the EA in MetaTrader 5
 
-1. Copy the `.ex5` file into your MT5 `MQL5/Experts` folder.
-2. Restart MetaTrader 5, then drag the EA onto any chart.
-3. Open **Tools -> Options -> Expert Advisors** and add `https://api.signalforge-ai.com` to the allowed WebRequest URLs.
-4. In the EA inputs, paste your token and enable **Algo Trading**.
+1. Download the EA from the Setup page of your dashboard and copy the `.ex5` file into `MQL5/Experts`.
+2. In MT5 open **Tools > Options > Expert Advisors**, allow WebRequest and add `https://api.signalforge-ai.com`.
+3. Drag the EA onto a chart and paste your token in its inputs.
+4. Turn on **Algo Trading** in the toolbar.
 
-A smiling face in the top-right of the chart means the EA is live and connected.
+If MT5 is hosted for you, this step is already done.
 
 ## 3. Create the alert in TradingView
 
-1. Open a chart and add an indicator (or use one from [`pine/`](./pine)).
-2. Click the **Alert** (clock) icon.
-3. **Condition:** your indicator / the signal you want.
-4. Switch to the **Setup** (webhook) tab:
-   - **Webhook URL:** `https://api.signalforge-ai.com/wh/YOUR_TOKEN`
-   - **Message:** paste a payload from [`examples/`](./examples), e.g.:
-     ```json
-     {"action":"buy","symbol":"EURUSD","lot":0.1,"sl":50,"tp":100}
-     ```
-5. Save.
+1. Add your indicator, or one from [`pine/`](./pine), to the chart.
+2. Create an alert. For the indicators of this repository choose **Any alert() function call**.
+3. In **Notifications**, turn on **Webhook URL** and paste yours.
+4. If your indicator does not write its own message, paste one:
 
-The next time the condition is met, TradingView POSTs the JSON to your URL and MT5 opens the trade.
+```json
+{"action":"buy","symbol":"EURUSD","lot":0.01,"sl":50,"tp":100}
+```
 
-## 4. Test it
+`sl` and `tp` are pips by default. Your account decides the unit: see [the table](./README.md#stop-loss-and-take-profit-check-the-unit-first).
 
-Trigger the alert manually (or wait for the next signal). Confirm the order appears in MT5 with the correct symbol, lot, SL and TP. Check the EA journal if nothing happens — the most common issues are:
+## 4. Test it on a demo account
 
-- WebRequest URL not whitelisted (step 2.3).
-- Algo Trading disabled.
-- Token typo in the URL.
-- Symbol mismatch between TradingView and your broker (the EA maps common variants automatically, e.g. `XAUUSD` -> `XAUUSD.m`).
+Let the alert fire once and compare the order in MT5: symbol, lot, and the distance of the stop and the target. If nothing arrives, look at the signal list in your dashboard and at the **Experts** tab of MT5, and check:
 
-## Going further
+- The URL is whole, without spaces.
+- WebRequest is allowed for `https://api.signalforge-ai.com`.
+- Algo Trading is on.
+- The symbol exists at your broker with that name.
 
-- **Run MT5 in the cloud** so alerts fire 24/5 without your PC on: [SFCloud](https://www.signalforge-ai.com/#pricing).
-- **Protect a prop-firm account**: the Trader plan adds a Prop Firm Shield that watches your drawdown. See the [prop-firm bridge guide](https://www.signalforge-ai.com/tradingview-mt5-bridge-prop-firm).
-- **Full docs**: [signalforge-ai.com/docs](https://www.signalforge-ai.com/docs).
+Full documentation: [signalforge-ai.com/docs](https://www.signalforge-ai.com/docs).

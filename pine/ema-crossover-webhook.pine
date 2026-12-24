@@ -1,31 +1,28 @@
-//@version=5
-// Fast/slow EMA crossover that fires TradingView webhook alerts in the SignalForge JSON format.
-// Add to chart, then create an alert (Setup tab -> Webhook -> URL https://api.signalforge-ai.com/wh/YOUR_TOKEN).
-indicator("EMA Crossover Webhook (SignalForge)", overlay=true)
+//@version=6
+// Fast/slow EMA crossover that sends TradingView alerts as JSON for MetaTrader 5.
+// 1. Add it to the chart. 2. Create an alert on it, condition "Any alert() function call".
+// 3. Notifications tab: turn on "Webhook URL" and paste https://api.signalforge-ai.com/wh/YOUR_TOKEN
+// Example code, not a trading strategy. Test on a demo account.
+indicator("EMA Crossover Webhook (TradingView to MT5)", overlay = true)
 
-fastLen = input.int(9,   "Fast EMA")
-slowLen = input.int(21,  "Slow EMA")
-lotSize = input.float(0.1, "Lot size")
-slPips  = input.float(50, "Stop loss (points)")
-tpPips  = input.float(100, "Take profit (points)")
+fastLen = input.int(9, "Fast EMA", minval = 1)
+slowLen = input.int(21, "Slow EMA", minval = 1)
+lotSize = input.float(0.1, "Lot size", minval = 0.01, step = 0.01)
+slPips  = input.float(50, "Stop loss (pips)", minval = 1, tooltip = "Read in the SL/TP mode of your account. Pips is the default.")
+tpPips  = input.float(100, "Take profit (pips)", minval = 1)
 
 fastEma = ta.ema(close, fastLen)
 slowEma = ta.ema(close, slowLen)
 
-plot(fastEma, "Fast EMA", color=color.new(color.aqua, 0))
-plot(slowEma, "Slow EMA", color=color.new(color.orange, 0))
+plot(fastEma, "Fast EMA", color.aqua)
+plot(slowEma, "Slow EMA", color.orange)
 
-buySignal  = ta.crossover(fastEma, slowEma)
-sellSignal = ta.crossunder(fastEma, slowEma)
+// JSON has curly braces, and str.format() reads those as placeholders, so the text is joined with +
+order(string side) =>
+    '{"action":"' + side + '","symbol":"' + syminfo.ticker + '","lot":' + str.tostring(lotSize) + ',"sl":' + str.tostring(slPips) + ',"tp":' + str.tostring(tpPips) + '}'
 
-ticker = syminfo.ticker
+if ta.crossover(fastEma, slowEma)
+    alert(order("buy"), alert.freq_once_per_bar_close)
 
-if buySignal
-    msg = str.format('{"action":"buy","symbol":"{0}","lot":{1},"sl":{2},"tp":{3}}',
-      ticker, str.tostring(lotSize), str.tostring(slPips), str.tostring(tpPips))
-    alert(msg, alert.freq_once_per_bar_close)
-
-if sellSignal
-    msg = str.format('{"action":"sell","symbol":"{0}","lot":{1},"sl":{2},"tp":{3}}',
-      ticker, str.tostring(lotSize), str.tostring(slPips), str.tostring(tpPips))
-    alert(msg, alert.freq_once_per_bar_close)
+if ta.crossunder(fastEma, slowEma)
+    alert(order("sell"), alert.freq_once_per_bar_close)
